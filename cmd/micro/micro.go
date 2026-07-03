@@ -34,6 +34,7 @@ var (
 	flagVersion   = flag.Bool("version", false, "Show the version number and information")
 	flagConfigDir = flag.String("config-dir", "", "Specify a custom location for the configuration directory")
 	flagOptions   = flag.Bool("options", false, "Show all option help")
+	flagBindings  = flag.Bool("bindings", false, "Show all active keybindings")
 	flagDebug     = flag.Bool("debug", false, "Enable debug mode (prints debug info to ./log.txt)")
 	flagProfile   = flag.Bool("profile", false, "Enable CPU profiling (writes profile info to ./micro.prof)")
 	flagPlugin    = flag.String("plugin", "", "Plugin command")
@@ -61,6 +62,8 @@ func InitFlags() {
 		fmt.Println("    \tSpecify a regex to search for when opening a buffer")
 		fmt.Println("-options")
 		fmt.Println("    \tShow all options help and exit")
+		fmt.Println("-bindings")
+		fmt.Println("    \tShow all active keybindings (defaults merged with bindings.json) and exit")
 		fmt.Println("-debug")
 		fmt.Println("    \tEnable debug mode (enables logging to ./log.txt)")
 		fmt.Println("-profile")
@@ -124,6 +127,32 @@ func InitFlags() {
 
 	if util.Debug == "OFF" && *flagDebug {
 		util.Debug = "ON"
+	}
+}
+
+// printBindings writes all active keybindings, grouped by pane type, to stdout.
+// It reads the runtime binding table populated by action.InitBindings, so it
+// reflects the defaults merged with the user's bindings.json.
+func printBindings() {
+	panes := make([]string, 0, len(config.Bindings))
+	for pane := range config.Bindings {
+		panes = append(panes, pane)
+	}
+	sort.Strings(panes)
+
+	for _, pane := range panes {
+		binds := config.Bindings[pane]
+		keys := make([]string, 0, len(binds))
+		for k := range binds {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+
+		fmt.Printf("[%s]\n", pane)
+		for _, k := range keys {
+			fmt.Printf("    %s: %s\n", k, binds[k])
+		}
+		fmt.Println()
 	}
 }
 
@@ -356,6 +385,12 @@ func main() {
 	}
 
 	DoPluginFlags()
+
+	if *flagBindings {
+		action.InitBindings()
+		printBindings()
+		exit(0)
+	}
 
 	err = screen.Init()
 	if err != nil {
