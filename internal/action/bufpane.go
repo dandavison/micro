@@ -254,6 +254,10 @@ type BufPane struct {
 	// since we may not know the window geometry yet. In such case we finish
 	// its initialization a bit later, after the initial resize.
 	initialized bool
+
+	// When true, the next key event is not executed but instead reported
+	// (which action it is bound to). Set by the DescribeKey action.
+	describeKey bool
 }
 
 func newBufPane(buf *buffer.Buffer, win display.BWindow, tab *Tab) *BufPane {
@@ -446,6 +450,17 @@ func (h *BufPane) HandleEvent(event tcell.Event) {
 			h.Buf.DisableReload()
 		} else {
 			InfoBar.Message("Invalid reload setting")
+		}
+	}
+
+	if h.describeKey {
+		switch e := event.(type) {
+		case *tcell.EventKey:
+			h.reportKeyBinding(keyEvent(e))
+			return
+		case *tcell.EventRaw:
+			h.reportKeyBinding(RawEvent{esc: e.EscSeq()})
+			return
 		}
 	}
 
@@ -810,6 +825,7 @@ var BufKeyActions = map[string]BufKeyAction{
 	"ToggleKeyMenu":             (*BufPane).ToggleKeyMenu,
 	"ToggleDiffGutter":          (*BufPane).ToggleDiffGutter,
 	"ToggleRuler":               (*BufPane).ToggleRuler,
+	"DescribeKey":               (*BufPane).DescribeKey,
 	"ToggleHighlightSearch":     (*BufPane).ToggleHighlightSearch,
 	"UnhighlightSearch":         (*BufPane).UnhighlightSearch,
 	"ResetSearch":               (*BufPane).ResetSearch,

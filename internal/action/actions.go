@@ -1809,6 +1809,26 @@ func (h *BufPane) ToggleDiffGutter() bool {
 	return true
 }
 
+// DescribeKey arms the pane so that the next key press is reported (which
+// action it is bound to) rather than executed.
+func (h *BufPane) DescribeKey() bool {
+	h.describeKey = true
+	InfoBar.Message("describe-key: press a key")
+	return true
+}
+
+// reportKeyBinding displays the action the given key event is bound to and
+// disarms describe-key mode.
+func (h *BufPane) reportKeyBinding(e Event) {
+	h.describeKey = false
+	name := e.Name()
+	if action, ok := config.Bindings["buffer"][name]; ok {
+		InfoBar.Message(name, " is bound to ", action)
+	} else {
+		InfoBar.Message(name, " is unbound")
+	}
+}
+
 // ToggleRuler turns line numbers off and on
 func (h *BufPane) ToggleRuler() bool {
 	ruler := !h.Buf.Settings["ruler"].(bool)

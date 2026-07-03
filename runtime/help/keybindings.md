@@ -300,6 +300,7 @@ ToggleHelp
 ToggleKeyMenu
 ToggleDiffGutter
 ToggleRuler
+DescribeKey
 ToggleHighlightSearch
 UnhighlightSearch
 ResetSearch
@@ -345,6 +346,11 @@ None
 
 The `StartOfTextToggle` and `SelectToStartOfTextToggle` actions toggle between
 jumping to the start of the text (first) and start of the line.
+
+The `DescribeKey` action does not execute immediately: instead the next key you
+press is not executed but reported in the infobar along with the action it is
+bound to (or that it is unbound). This is the interactive counterpart of the
+`showkey` command, which takes the key as a typed argument.
 
 The `CutLine` action cuts the current line and adds it to the previously cut
 lines in the clipboard since the last paste (rather than just replaces the
