@@ -826,6 +826,7 @@ var BufKeyActions = map[string]BufKeyAction{
 	"ToggleDiffGutter":          (*BufPane).ToggleDiffGutter,
 	"ToggleRuler":               (*BufPane).ToggleRuler,
 	"DescribeKey":               (*BufPane).DescribeKey,
+	"HighlightWord":             (*BufPane).HighlightWord,
 	"ToggleHighlightSearch":     (*BufPane).ToggleHighlightSearch,
 	"UnhighlightSearch":         (*BufPane).UnhighlightSearch,
 	"ResetSearch":               (*BufPane).ResetSearch,

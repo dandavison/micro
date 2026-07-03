@@ -302,6 +302,7 @@ ToggleDiffGutter
 ToggleRuler
 DescribeKey
 ToggleHighlightSearch
+HighlightWord
 UnhighlightSearch
 ResetSearch
 ClearStatus
@@ -351,6 +352,11 @@ The `DescribeKey` action does not execute immediately: instead the next key you
 press is not executed but reported in the infobar along with the action it is
 bound to (or that it is unbound). This is the interactive counterpart of the
 `showkey` command, which takes the key as a typed argument.
+
+The `HighlightWord` action toggles highlighting all occurrences of the word
+under the cursor (or of the current selection, if any). It makes the word the
+active search term, so `FindNext`/`FindPrevious` navigate the occurrences and
+`UnhighlightSearch` (Esc by default) clears the highlight.
 
 The `CutLine` action cuts the current line and adds it to the previously cut
 lines in the clipboard since the last paste (rather than just replaces the

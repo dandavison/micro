@@ -1199,6 +1199,58 @@ func (h *BufPane) ResetSearch() bool {
 	return false
 }
 
+// HighlightWord toggles highlighting all occurrences of the word under the
+// cursor (or of the current selection, if any). It sets the highlighted text
+// as the active search term, so FindNext and FindPrevious navigate the
+// occurrences and Esc (UnhighlightSearch) clears the highlight.
+func (h *BufPane) HighlightWord() bool {
+	var pattern string
+	if h.Cursor.HasSelection() {
+		sel := string(h.Cursor.GetSelection())
+		if sel == "" {
+			return false
+		}
+		pattern = regexp.QuoteMeta(sel)
+	} else {
+		word := h.wordUnderCursor()
+		if word == "" {
+			return false
+		}
+		pattern = `\b` + regexp.QuoteMeta(word) + `\b`
+	}
+
+	if h.Buf.HighlightSearch && h.Buf.LastSearch == pattern {
+		h.Buf.HighlightSearch = false
+		return true
+	}
+	h.Buf.LastSearch = pattern
+	h.Buf.LastSearchRegex = true
+	h.Buf.HighlightSearch = true
+	return true
+}
+
+// wordUnderCursor returns the word the cursor is on, or "" if the cursor is
+// not on a word character. It does not modify the cursor or selection.
+func (h *BufPane) wordUnderCursor() string {
+	c := h.Cursor
+	if len(h.Buf.LineBytes(c.Y)) == 0 || !util.IsWordChar(c.RuneUnder(c.X)) {
+		return ""
+	}
+	start, end := c.X, c.X
+	for start > 0 && util.IsWordChar(c.RuneUnder(start-1)) {
+		start--
+	}
+	lineLen := util.CharacterCount(h.Buf.LineBytes(c.Y)) - 1
+	for end < lineLen && util.IsWordChar(c.RuneUnder(end+1)) {
+		end++
+	}
+	var b strings.Builder
+	for x := start; x <= end; x++ {
+		b.WriteRune(c.RuneUnder(x))
+	}
+	return b.String()
+}
+
 // FindNext searches forwards for the last used search term
 func (h *BufPane) FindNext() bool {
 	if h.Buf.LastSearch == "" {
