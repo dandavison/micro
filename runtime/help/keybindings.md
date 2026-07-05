@@ -269,6 +269,7 @@ Copy
 CopyLine
 Cut
 CutLine
+KillLine
 Duplicate
 DuplicateLine
 DeleteLine
@@ -365,6 +366,12 @@ consecutive lines to the clipboard just by pressing `Ctrl-k` multiple times,
 without selecting them. If you want the more traditional behavior i.e. just
 rewrite the clipboard every time, you can use `CopyLine,DeleteLine` action
 instead of `CutLine`.
+
+The `KillLine` action emulates emacs `C-k`: it cuts from the cursor to the end
+of the line, or, when the cursor is already at the end of the line, cuts the
+newline joining the next line. Like `CutLine`, consecutive kills accumulate into
+a single clipboard entry, so killing a line's contents and then its trailing
+newline pastes back as the whole line.
 
 You can also bind some mouse actions (these must be bound to mouse buttons)
 

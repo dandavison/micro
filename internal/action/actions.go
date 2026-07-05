@@ -752,36 +752,55 @@ func (h *BufPane) Backspace() bool {
 // DeleteWordRight deletes the word to the right of the cursor
 func (h *BufPane) DeleteWordRight() bool {
 	h.SelectWordRight()
-	h.cutWord(false)
+	h.cutSelection(false)
 	return true
 }
 
 // DeleteWordLeft deletes the word to the left of the cursor
 func (h *BufPane) DeleteWordLeft() bool {
 	h.SelectWordLeft()
-	h.cutWord(true)
+	h.cutSelection(true)
 	return true
 }
 
 // DeleteSubWordRight deletes the sub-word to the right of the cursor
 func (h *BufPane) DeleteSubWordRight() bool {
 	h.SelectSubWordRight()
-	h.cutWord(false)
+	h.cutSelection(false)
 	return true
 }
 
 // DeleteSubWordLeft deletes the sub-word to the left of the cursor
 func (h *BufPane) DeleteSubWordLeft() bool {
 	h.SelectSubWordLeft()
-	h.cutWord(true)
+	h.cutSelection(true)
 	return true
 }
 
-// cutWord deletes the current (sub-)word selection and copies it to the
-// clipboard so it can be pasted. Consecutive word deletions accumulate into a
-// single clipboard entry like emacs kill-word: backward deletions are prepended
-// and forward deletions appended, preserving reading order.
-func (h *BufPane) cutWord(backward bool) {
+// KillLine cuts from the cursor to the end of the line, or, when the cursor is
+// already at the end of the line, cuts the newline joining the next line.
+// Consecutive kills accumulate into a single clipboard entry like emacs C-k, so
+// killing a line's contents and then its trailing newline yanks back as the
+// whole line.
+func (h *BufPane) KillLine() bool {
+	c := h.Cursor
+	if c.X < util.CharacterCount(h.Buf.LineBytes(c.Y)) {
+		c.SetSelectionStart(c.Loc)
+		c.End()
+		c.SetSelectionEnd(c.Loc)
+	} else if c.Y < h.Buf.LinesNum()-1 {
+		c.SetSelectionStart(c.Loc)
+		c.SetSelectionEnd(c.Loc.Move(1, h.Buf))
+	}
+	h.cutSelection(false)
+	return true
+}
+
+// cutSelection deletes the current selection and copies it to the clipboard so
+// it can be pasted. Consecutive cuts accumulate into a single clipboard entry
+// like emacs kill commands: backward cuts are prepended and forward cuts
+// appended, preserving reading order.
+func (h *BufPane) cutSelection(backward bool) {
 	if h.Cursor.HasSelection() {
 		if h.freshClip {
 			if clip, err := clipboard.Read(clipboard.ClipboardReg); err != nil {
