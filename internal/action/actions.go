@@ -752,45 +752,58 @@ func (h *BufPane) Backspace() bool {
 // DeleteWordRight deletes the word to the right of the cursor
 func (h *BufPane) DeleteWordRight() bool {
 	h.SelectWordRight()
-	if h.Cursor.HasSelection() {
-		h.Cursor.DeleteSelection()
-		h.Cursor.ResetSelection()
-	}
-	h.Relocate()
+	h.cutWord(false)
 	return true
 }
 
 // DeleteWordLeft deletes the word to the left of the cursor
 func (h *BufPane) DeleteWordLeft() bool {
 	h.SelectWordLeft()
-	if h.Cursor.HasSelection() {
-		h.Cursor.DeleteSelection()
-		h.Cursor.ResetSelection()
-	}
-	h.Relocate()
+	h.cutWord(true)
 	return true
 }
 
 // DeleteSubWordRight deletes the sub-word to the right of the cursor
 func (h *BufPane) DeleteSubWordRight() bool {
 	h.SelectSubWordRight()
-	if h.Cursor.HasSelection() {
-		h.Cursor.DeleteSelection()
-		h.Cursor.ResetSelection()
-	}
-	h.Relocate()
+	h.cutWord(false)
 	return true
 }
 
 // DeleteSubWordLeft deletes the sub-word to the left of the cursor
 func (h *BufPane) DeleteSubWordLeft() bool {
 	h.SelectSubWordLeft()
+	h.cutWord(true)
+	return true
+}
+
+// cutWord deletes the current (sub-)word selection and copies it to the
+// clipboard so it can be pasted. Consecutive word deletions accumulate into a
+// single clipboard entry like emacs kill-word: backward deletions are prepended
+// and forward deletions appended, preserving reading order.
+func (h *BufPane) cutWord(backward bool) {
 	if h.Cursor.HasSelection() {
+		if h.freshClip {
+			if clip, err := clipboard.Read(clipboard.ClipboardReg); err != nil {
+				InfoBar.Error(err)
+				h.Cursor.CopySelection(clipboard.ClipboardReg)
+			} else {
+				sel := string(h.Cursor.GetSelection())
+				if backward {
+					sel += clip
+				} else {
+					sel = clip + sel
+				}
+				clipboard.WriteMulti(sel, clipboard.ClipboardReg, h.Cursor.Num, h.Buf.NumCursors())
+			}
+		} else {
+			h.Cursor.CopySelection(clipboard.ClipboardReg)
+		}
+		h.freshClip = true
 		h.Cursor.DeleteSelection()
 		h.Cursor.ResetSelection()
 	}
 	h.Relocate()
-	return true
 }
 
 // Delete deletes the next character
