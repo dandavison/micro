@@ -9,6 +9,7 @@ import (
 
 	"github.com/micro-editor/micro/v2/internal/action"
 	"github.com/micro-editor/micro/v2/internal/buffer"
+	"github.com/micro-editor/micro/v2/internal/clipboard"
 	"github.com/micro-editor/micro/v2/internal/config"
 	"github.com/micro-editor/micro/v2/internal/display"
 	ulua "github.com/micro-editor/micro/v2/internal/lua"
@@ -31,6 +32,8 @@ func LuaImport(pkg string) *lua.LTable {
 		return luaImportMicroShell()
 	case "micro/buffer":
 		return luaImportMicroBuffer()
+	case "micro/clipboard":
+		return luaImportMicroClipboard()
 	case "micro/config":
 		return luaImportMicroConfig()
 	case "micro/util":
@@ -60,6 +63,19 @@ func luaImportMicro() *lua.LTable {
 			timerChan <- f
 		})
 	}))
+
+	return pkg
+}
+
+func luaImportMicroClipboard() *lua.LTable {
+	pkg := ulua.L.NewTable()
+
+	ulua.L.SetField(pkg, "Read", luar.New(ulua.L, clipboard.Read))
+	ulua.L.SetField(pkg, "ReadMulti", luar.New(ulua.L, clipboard.ReadMulti))
+	ulua.L.SetField(pkg, "Write", luar.New(ulua.L, clipboard.Write))
+	ulua.L.SetField(pkg, "WriteMulti", luar.New(ulua.L, clipboard.WriteMulti))
+	ulua.L.SetField(pkg, "ClipboardReg", luar.New(ulua.L, clipboard.ClipboardReg))
+	ulua.L.SetField(pkg, "PrimaryReg", luar.New(ulua.L, clipboard.Register(clipboard.PrimaryReg)))
 
 	return pkg
 }

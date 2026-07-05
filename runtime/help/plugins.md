@@ -351,6 +351,21 @@ The packages and their contents are listed below (in Go type signatures):
     [Buffer](https://pkg.go.dev/github.com/micro-editor/micro/v2/internal/buffer#Buffer)
     [Error](https://pkg.go.dev/builtin#error)
 
+* `micro/clipboard`
+    - `Read(reg Register) (string, error)`: reads text from a clipboard
+       register.
+    - `Write(text string, reg Register) error`: writes text to a clipboard
+       register.
+    - `ReadMulti(reg Register, num, ncursors int) (string, error)`: reads the
+       text belonging to cursor `num` (of `ncursors`) from a register.
+    - `WriteMulti(text string, reg Register, num, ncursors int) error`: writes
+       text for cursor `num` (of `ncursors`) to a register.
+    - `ClipboardReg`: the system clipboard register.
+    - `PrimaryReg`: the system primary-selection register (Linux only).
+
+    Relevant links:
+    [Register](https://pkg.go.dev/github.com/micro-editor/micro/v2/internal/clipboard#Register)
+
 * `micro/util`
     - `RuneAt(str string, idx int) string`: returns the utf8 rune at a
        given index within a string.
